@@ -55,6 +55,11 @@ const TAB_META = {
         eyebrow: 'Trạm thu phát vệ tinh',
         title: 'Tra cứu thuật ngữ',
         subtitle: 'Truy lục nhanh các khái niệm khoa học chính trị.'
+    },
+    support: {
+        eyebrow: 'Ủng hộ tác giả',
+        title: 'Mua cho tác giả một cốc cà phê',
+        subtitle: 'Nếu bộ tài liệu này giúp ích cho bạn, hãy ủng hộ tác giả tiếp tục duy trì.'
     }
 };
 
@@ -215,6 +220,7 @@ function switchTab(tabId, options = {}) {
     if (tabId === 'quiz') initQuizTab();
     if (tabId === 'review') renderReviewMode();
     if (tabId === 'glossary') renderGlossary();
+    if (tabId === 'support') renderSupport();
 
     if (!options.skipScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -413,51 +419,51 @@ function buildMobilePlanetStrip() {
 }
 
 function buildTrongDongSvg(chapter) {
-    const uid = `td${chapter.id}`;
+    // Resolve colors directly (more reliable than CSS vars in injected SVG)
+    const accent  = chapter?.colorTheme?.accent || '#c88020';
+    const config  = chapter ? (getPlanetVisualConfig(chapter) || {}) : {};
+    const deep    = config.deep || '#3d1800';
+    const secondary = config.secondary || '#7a4800';
+
     // 16-point star: outer r=30, inner r=14, centered at 100,100
     const starPts = Array.from({ length: 32 }, (_, i) => {
         const a = (i * Math.PI) / 16;
         const r = i % 2 === 0 ? 30 : 14;
         return `${(100 + r * Math.sin(a)).toFixed(2)},${(100 - r * Math.cos(a)).toFixed(2)}`;
     }).join(' ');
-    // 6 stylised Lạc birds at r=72
+    // 6 stylised Lạc birds at r=72 — dark silhouettes that work on any chapter color
     const birds = Array.from({ length: 6 }, (_, i) => {
         const a = (i * Math.PI * 2) / 6;
         const bx = (100 + 72 * Math.sin(a)).toFixed(2);
         const by = (100 - 72 * Math.cos(a)).toFixed(2);
         const deg = ((i * 360) / 6).toFixed(1);
-        return `<g transform="translate(${bx},${by}) rotate(${deg})">
-            <ellipse cx="0" cy="0" rx="8" ry="3" fill="#3d2200"/>
-            <path d="M-2,-2.5 Q1,-8 8,-6 Q3,-2 -2,-2.5Z" fill="#3d2200"/>
-            <path d="M-2,2.5 Q1,8 8,6 Q3,2 -2,2.5Z" fill="#3d2200"/>
-            <path d="M-8,0 Q-15,-2 -15,1 Q-11,1.5 -8,0Z" fill="#3d2200"/>
+        return `<g transform="translate(${bx},${by}) rotate(${deg})" opacity="0.5">
+            <ellipse cx="0" cy="0" rx="8" ry="3" fill="${deep}"/>
+            <path d="M-2,-2.5 Q1,-8 8,-6 Q3,-2 -2,-2.5Z" fill="${deep}"/>
+            <path d="M-2,2.5 Q1,8 8,6 Q3,2 -2,2.5Z" fill="${deep}"/>
+            <path d="M-8,0 Q-15,-2 -15,1 Q-11,1.5 -8,0Z" fill="${deep}"/>
         </g>`;
     }).join('');
     // 24 dots at r=86
     const dots = Array.from({ length: 24 }, (_, i) => {
         const a = (i * Math.PI * 2) / 24;
-        return `<circle cx="${(100 + 86 * Math.sin(a)).toFixed(2)}" cy="${(100 - 86 * Math.cos(a)).toFixed(2)}" r="2.2" fill="#3d2200"/>`;
+        return `<circle cx="${(100 + 86 * Math.sin(a)).toFixed(2)}" cy="${(100 - 86 * Math.cos(a)).toFixed(2)}" r="2.2" fill="${deep}" opacity="0.7"/>`;
     }).join('');
     return `<svg class="trong-dong-face" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Trống đồng Đông Sơn">
-        <defs>
-            <radialGradient id="${uid}bg" cx="38%" cy="32%" r="70%">
-                <stop offset="0%" stop-color="#f0c050"/>
-                <stop offset="45%" stop-color="#c88020"/>
-                <stop offset="100%" stop-color="#6b3f00"/>
-            </radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="96" fill="url(#${uid}bg)"/>
-        <circle cx="100" cy="100" r="96" fill="none" stroke="#6b3f00" stroke-width="3"/>
-        <circle cx="100" cy="100" r="91" fill="none" stroke="#ffd060" stroke-width="0.7"/>
+        <circle cx="100" cy="100" r="96" fill="${deep}"/>
+        <circle cx="100" cy="100" r="96" fill="${accent}" opacity="0.62"/>
+        <circle cx="55" cy="48" r="38" fill="rgba(255,255,255,0.08)"/>
+        <circle cx="100" cy="100" r="96" fill="none" stroke="${accent}" stroke-width="3"/>
+        <circle cx="100" cy="100" r="91" fill="none" stroke="rgba(255,220,80,0.65)" stroke-width="0.7"/>
         ${dots}
-        <circle cx="100" cy="100" r="79" fill="none" stroke="#ffd060" stroke-width="0.7"/>
+        <circle cx="100" cy="100" r="79" fill="none" stroke="rgba(255,220,80,0.6)" stroke-width="0.7"/>
         ${birds}
-        <circle cx="100" cy="100" r="63" fill="none" stroke="#ffd060" stroke-width="0.7"/>
-        <circle cx="100" cy="100" r="57" fill="none" stroke="#6b3f00" stroke-width="7" stroke-dasharray="3.5 3"/>
-        <circle cx="100" cy="100" r="51" fill="none" stroke="#ffd060" stroke-width="0.7"/>
-        <circle cx="100" cy="100" r="44" fill="#3d2200"/>
-        <polygon points="${starPts}" fill="#ffd060" stroke="#8b5000" stroke-width="0.4"/>
-        <circle cx="100" cy="100" r="9" fill="#fff8c0" stroke="#8b5000" stroke-width="0.5"/>
+        <circle cx="100" cy="100" r="63" fill="none" stroke="rgba(255,220,80,0.6)" stroke-width="0.7"/>
+        <circle cx="100" cy="100" r="57" fill="none" stroke="${secondary}" stroke-width="8" stroke-dasharray="3.5 3"/>
+        <circle cx="100" cy="100" r="51" fill="none" stroke="rgba(255,220,80,0.6)" stroke-width="0.7"/>
+        <circle cx="100" cy="100" r="44" fill="${deep}"/>
+        <polygon points="${starPts}" fill="rgba(255,225,70,0.95)" stroke="rgba(0,0,0,0.2)" stroke-width="0.4"/>
+        <circle cx="100" cy="100" r="9" fill="rgba(255,248,190,0.97)"/>
     </svg>`;
 }
 
@@ -598,7 +604,7 @@ function renderOverview() {
                     <div class="landing-orbit orbit-c" aria-hidden="true"></div>
                     <div class="landing-orbit orbit-d" aria-hidden="true"></div>
                     <div class="knowledge-core">
-                        ${buildTrongDongSvg({ id: 'kc' })}
+                        ${buildTrongDongSvg()}
                         <span>VNR202</span>
                         <strong>LSĐCSVN</strong>
                     </div>
@@ -2367,6 +2373,54 @@ function shortText(text, maxLength) {
     const normalized = String(text || '').trim();
     if (normalized.length <= maxLength) return normalized;
     return `${normalized.slice(0, maxLength - 1).trim()}…`;
+}
+
+function renderSupport() {
+    const pane = document.getElementById('support');
+    if (!pane) return;
+    pane.innerHTML = `
+        <div class="support-page">
+            <div class="support-card">
+                <div class="support-avatar">
+                    <i class="fa-solid fa-mug-hot"></i>
+                </div>
+                <h2 class="support-title">Ủng hộ một cốc cà phê ☕</h2>
+                <p class="support-desc">
+                    Nếu bộ tài liệu <strong>VNR202</strong> giúp ích cho hành trình học tập của bạn,
+                    hãy ủng hộ tác giả một cốc cà phê nhỏ để tiếp tục duy trì và phát triển.
+                    Mỗi sự đóng góp đều rất có ý nghĩa!
+                </p>
+
+                <div class="support-qr-wrap">
+                    <img
+                        src="images/qr-support.jpg"
+                        alt="QR code ủng hộ tác giả VNR202 – VU TIEN DAT"
+                        class="support-qr-img"
+                        loading="lazy"
+                    />
+                </div>
+
+                <div class="support-info">
+                    <div class="support-info-row">
+                        <i class="fa-solid fa-user"></i>
+                        <span>VŨ TIẾN ĐẠT</span>
+                    </div>
+                    <div class="support-info-row">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>0364 113 874</span>
+                    </div>
+                    <div class="support-info-row">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>VietQR – Napas 247 (quét bằng app ngân hàng bất kỳ)</span>
+                    </div>
+                </div>
+
+                <p class="support-thanks">
+                    Cảm ơn bạn rất nhiều! <i class="fa-solid fa-heart" style="color: var(--primary);"></i>
+                </p>
+            </div>
+        </div>
+    `;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
