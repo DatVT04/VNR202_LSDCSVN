@@ -822,6 +822,46 @@ function renderOverview() {
     renderTimeline('orbitTimeline');
     renderMediaStation('mediaStationGrid');
     renderCaseStudyGrid('caseStudyGrid');
+
+    setupGalaxyPan(pane.querySelector('.landing-galaxy-stage'));
+}
+
+function setupGalaxyPan(stage) {
+    if (!stage || window.innerWidth >= 768) return;
+
+    // Wrap all children in a draggable surface
+    const surface = document.createElement('div');
+    surface.className = 'galaxy-pan-surface';
+    while (stage.firstChild) surface.appendChild(stage.firstChild);
+    stage.appendChild(surface);
+
+    let dragging = false, startX = 0, startY = 0, curX = 0, curY = 0;
+    const stageW = stage.offsetWidth || 360;
+    // Allow panning far enough to reveal edge planets (max ±90px)
+    const maxPanX = Math.max(30, 220 - stageW / 2);
+    const maxPanY = Math.max(20, 210 - stageW / 2);
+
+    stage.style.touchAction = 'none';
+
+    stage.addEventListener('touchstart', (e) => {
+        dragging = true;
+        startX = e.touches[0].clientX - curX;
+        startY = e.touches[0].clientY - curY;
+        surface.style.transition = 'none';
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        curX = Math.max(-maxPanX, Math.min(maxPanX, e.touches[0].clientX - startX));
+        curY = Math.max(-maxPanY, Math.min(maxPanY, e.touches[0].clientY - startY));
+        surface.style.transform = `translate(${curX}px, ${curY}px)`;
+    }, { passive: false });
+
+    stage.addEventListener('touchend', () => {
+        dragging = false;
+        surface.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+    });
 }
 
 function renderGalaxyMap(containerId) {
@@ -1305,6 +1345,9 @@ function renderChaptersTab() {
         </div>
     `;
 
+    pane.querySelector('[data-action="back-home"]')?.addEventListener('click', () => {
+        switchTab('overview');
+    });
     pane.querySelector('#chapterPicker')?.addEventListener('change', (event) => {
         appState.selectedChapterIndex = Number(event.target.value);
         renderChaptersTab();

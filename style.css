@@ -5008,27 +5008,16 @@ body.cosmic-scene-tab .icon-button {
     }
 
     .landing-galaxy-stage {
-        display: none;
+        display: block;
+        order: 1;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        max-width: 360px;
+        margin: 0 auto;
     }
 
     .mobile-planet-strip {
-        display: flex;
-        order: 1;
-        width: calc(100% + 32px);
-        margin-left: -16px;
-        margin-right: -16px;
-        padding: 12px 16px 24px;
-        gap: 14px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        mask-image: linear-gradient(to right, transparent, white 20px, white calc(100% - 20px), transparent);
-        -webkit-mask-image: linear-gradient(to right, transparent, white 20px, white calc(100% - 20px), transparent);
-    }
-
-    .mobile-planet-strip::-webkit-scrollbar {
         display: none;
     }
 
@@ -5257,6 +5246,24 @@ body.cosmic-scene-tab .icon-button {
     .landing-planet-node {
         animation: none !important;
         transform: translate(-50%, -50%) !important;
+    }
+}
+
+/* ── Galaxy pan surface (mobile drag-to-explore) ──────────────── */
+.galaxy-pan-surface {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+/* ── Mobile back bar (chapters tab) ───────────────────────────── */
+.mobile-back-bar {
+    padding: 0 0 10px;
+}
+
+@media (min-width: 1024px) {
+    .mobile-back-bar {
+        display: none;
     }
 }
 
