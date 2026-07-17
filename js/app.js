@@ -196,12 +196,27 @@ function showToast(message, type = 'info') {
 }
 
 function initTheme() {
-    applyTheme('dark');
+    applyTheme(appState.theme);
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    themeToggleBtn?.addEventListener('click', () => {
+        applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+    });
 }
 
 function applyTheme(theme) {
-    document.body.classList.add('dark-theme');
-    document.body.classList.remove('light-theme');
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    appState.theme = nextTheme;
+    document.body.classList.toggle('dark-theme', nextTheme === 'dark');
+    document.body.classList.toggle('light-theme', nextTheme === 'light');
+    localStorage.setItem('VNR202_theme', nextTheme);
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (!themeToggleBtn) return;
+
+    const isLight = nextTheme === 'light';
+    themeToggleBtn.setAttribute('aria-label', isLight ? 'Đổi sang giao diện tối' : 'Đổi sang giao diện sáng');
+    themeToggleBtn.setAttribute('title', isLight ? 'Đổi sang giao diện tối' : 'Đổi sang giao diện sáng');
+    themeToggleBtn.innerHTML = `<i class="fa-solid ${isLight ? 'fa-moon' : 'fa-sun'}"></i>`;
 }
 
 function initRouting() {
@@ -333,7 +348,26 @@ function getChapterIndexById(id) {
     return Math.max(0, CHAPTERS_DATA.findIndex((chapter) => chapter.id === Number(id)));
 }
 
+const LIGHT_PLANET_THEMES = {
+    1: { accent: '#1D4ED8', softBg: 'rgba(29, 78, 216, 0.06)', border: 'rgba(29, 78, 216, 0.15)', secondary: '#B45309', tertiary: '#6D28D9', deep: '#E0F2FE' },
+    2: { accent: '#B91C1C', softBg: 'rgba(185, 28, 28, 0.06)', border: 'rgba(185, 28, 28, 0.15)', secondary: '#C2410C', tertiary: '#0284C7', deep: '#FEE2E2' },
+    3: { accent: '#B45309', softBg: 'rgba(180, 83, 9, 0.06)', border: 'rgba(180, 83, 9, 0.15)', secondary: '#0E7490', tertiary: '#D97706', deep: '#FEF3C7' },
+    4: { accent: '#047857', softBg: 'rgba(4, 120, 87, 0.06)', border: 'rgba(4, 120, 87, 0.15)', secondary: '#1D4ED8', tertiary: '#B45309', deep: '#D1FAE5' },
+    5: { accent: '#BE123C', softBg: 'rgba(190, 18, 60, 0.06)', border: 'rgba(190, 18, 60, 0.15)', secondary: '#A21CAF', tertiary: '#0284C7', deep: '#FFE4E6' },
+    6: { accent: '#A21CAF', softBg: 'rgba(162, 28, 175, 0.06)', border: 'rgba(162, 28, 175, 0.15)', secondary: '#B45309', tertiary: '#BE123C', deep: '#F3E8FF' },
+    7: { accent: '#0369A1', softBg: 'rgba(3, 105, 161, 0.06)', border: 'rgba(3, 105, 161, 0.15)', secondary: '#BE123C', tertiary: '#B45309', deep: '#E0F2FE' }
+};
+
 function getChapterStyle(chapter) {
+    const isLight = appState.theme === 'light';
+    const lightTheme = LIGHT_PLANET_THEMES[chapter.id];
+    if (isLight && lightTheme) {
+        return [
+            `--station-accent:${lightTheme.accent}`,
+            `--station-bg:${lightTheme.softBg}`,
+            `--station-border:${lightTheme.border}`
+        ].join(';');
+    }
     const theme = chapter.colorTheme || {};
     return [
         `--station-accent:${theme.accent || '#A32626'}`,
@@ -361,6 +395,17 @@ function getPlanetVisualConfig(chapter) {
 }
 
 function getPlanetVisualStyle(chapter) {
+    const isLight = appState.theme === 'light';
+    const lightTheme = LIGHT_PLANET_THEMES[chapter.id];
+    if (isLight && lightTheme) {
+        return [
+            getChapterStyle(chapter),
+            `--planet-accent:${lightTheme.accent}`,
+            `--planet-secondary:${lightTheme.secondary}`,
+            `--planet-tertiary:${lightTheme.tertiary}`,
+            `--planet-deep:${lightTheme.deep}`
+        ].join(';');
+    }
     const config = getPlanetVisualConfig(chapter);
     const theme = chapter.colorTheme || {};
     return [

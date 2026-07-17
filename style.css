@@ -33,6 +33,41 @@ body.dark-theme {
     --shadow-md: 0 18px 52px rgba(0, 0, 0, 0.32);
 }
 
+body.light-theme {
+    --bg-main: #F8FAFC;
+    --bg-soft: #F1F5F9;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    --bg-elevated: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --primary: #991B1B;
+    --primary-soft: rgba(153, 27, 27, 0.08);
+    --secondary: #B45309;
+    --secondary-soft: rgba(180, 83, 9, 0.08);
+    --navy: #1E3A8A;
+    --success: #047857;
+    --success-soft: rgba(4, 120, 87, 0.08);
+    --danger: #C2410C;
+    --danger-soft: rgba(194, 65, 12, 0.08);
+    --info: #1D4ED8;
+    --info-soft: rgba(29, 78, 216, 0.08);
+    --border-color: rgba(15, 23, 42, 0.07);
+    --border-strong: rgba(15, 23, 42, 0.15);
+    --shadow-sm: 0 8px 30px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 16px 40px rgba(15, 23, 42, 0.08);
+    --space-void: #F0F7FF;
+    --space-deep: #E0F2FE;
+    --space-panel: rgba(255, 255, 255, 0.75);
+    --space-panel-strong: rgba(255, 255, 255, 0.95);
+    --space-line: rgba(29, 78, 216, 0.12);
+    --cosmic-cyan: #0369A1;
+    --cosmic-purple: #6D28D9;
+    --cosmic-indigo: #4338CA;
+    --cosmic-gold: #B45309;
+    --cosmic-crimson: #991B1B;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -55,6 +90,13 @@ body {
     background-size: 42px 42px, 42px 42px, auto;
     line-height: 1.55;
     transition: background-color var(--transition), color var(--transition);
+}
+
+body.light-theme {
+    background:
+        linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(37, 99, 235, 0.035) 1px, transparent 1px),
+        var(--bg-main);
 }
 
 button,
@@ -121,7 +163,7 @@ strong {
 
 .header-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 44px;
     gap: 10px;
     align-items: center;
 }
@@ -180,6 +222,10 @@ body.dark-theme .search-control {
 .icon-button:hover {
     transform: translateY(-1px);
     border-color: var(--border-strong);
+}
+
+.theme-toggle {
+    flex-shrink: 0;
 }
 
 .app-nav {
@@ -1775,12 +1821,12 @@ body.dark-theme {
 
 /* Glassmorphism panels */
 .glass-panel {
-    background: rgba(11, 16, 38, 0.7);
+    background: var(--space-panel);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, 0.15);
+    border: 1px solid var(--space-line);
     border-radius: var(--radius);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-sm);
     transition: border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -1845,7 +1891,7 @@ body.dark-theme {
 
 .orbit-ring {
     position: absolute;
-    border: 1px dashed rgba(56, 189, 248, 0.2);
+    border: 1px dashed var(--space-line, rgba(56, 189, 248, 0.2));
     border-radius: 50%;
     pointer-events: none;
 }
@@ -1871,14 +1917,14 @@ body.dark-theme {
     cursor: pointer;
     font-weight: 800;
     font-size: 0.85rem;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 8px var(--station-accent, rgba(56, 189, 248, 0.2));
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15), 0 0 8px var(--station-accent, rgba(56, 189, 248, 0.15));
     transition: transform 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.24s, background-color var(--transition);
 }
 
 .planet-node:hover {
     transform: scale(1.2);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 15px var(--station-accent, var(--primary));
-    background: var(--primary-soft);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24), 0 0 15px var(--station-accent, var(--primary));
+    background: var(--station-bg, var(--primary-soft));
 }
 
 .planet-node .tooltip {
@@ -1918,9 +1964,9 @@ body.dark-theme {
 .floating-chip {
     position: absolute;
     padding: 4px 8px;
-    border: 1px solid rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--space-line, rgba(56, 189, 248, 0.12));
     border-radius: 999px;
-    background: rgba(11, 16, 38, 0.45);
+    background: var(--space-panel, rgba(11, 16, 38, 0.45));
     color: var(--text-muted);
     font-size: 0.68rem;
     font-weight: 600;
@@ -5893,6 +5939,246 @@ body.cosmic-scene-tab .icon-button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+}
+
+body.light-theme .app-nav {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .brand-icon {
+    background: rgba(153, 27, 27, 0.08);
+    color: var(--primary);
+}
+
+@media (min-width: 1024px) {
+    body.light-theme .app-nav {
+        background: #FFFFFF;
+        border-right: 1px solid rgba(15, 23, 42, 0.06);
+    }
+}
+
+body.light-theme.cosmic-scene-tab .search-control,
+body.light-theme.cosmic-scene-tab .icon-button {
+    border-color: rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+}
+
+body.light-theme .cosmic-landing-scene {
+    border-color: rgba(37, 99, 235, 0.16);
+    background:
+        radial-gradient(1.4px 1.4px at 62% 82%, rgba(37, 99, 235, 0.36), transparent 2px),
+        linear-gradient(125deg, rgba(239, 246, 255, 0.96), rgba(255, 255, 255, 0.96) 46%, rgba(245, 243, 255, 0.96));
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
+}
+
+body.light-theme .cosmic-landing-scene::before {
+    background:
+        radial-gradient(circle at 75% 30%, rgba(14, 165, 233, 0.18), transparent 45%),
+        radial-gradient(circle at 25% 70%, rgba(124, 58, 237, 0.12), transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.08), transparent 40%),
+        linear-gradient(135deg, #EFF6FF, #FFFFFF 50%, #F5F3FF);
+}
+
+body.light-theme .landing-copy h2,
+body.light-theme .planet-exploration-scene h2,
+body.light-theme .planet-exploration-scene h3 {
+    color: #172033;
+}
+
+body.light-theme .landing-copy .hero-lead,
+body.light-theme .planet-exploration-scene,
+body.light-theme .planet-exploration-scene p {
+    color: #475569;
+}
+
+body.light-theme .landing-signal-chips span,
+body.light-theme .planet-coordinate-rail,
+body.light-theme .planet-explorer,
+body.light-theme .planet-story-hero,
+body.light-theme .space-panel-accordion details,
+body.light-theme .planet-central-question-box,
+body.light-theme .media-card,
+body.light-theme .case-signal,
+body.light-theme .comparison-card,
+body.light-theme .mobile-planet-chip {
+    border-color: rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--text-primary);
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .landing-galaxy-stage {
+    border-color: rgba(37, 99, 235, 0.14);
+    background: rgba(255, 255, 255, 0.48);
+}
+
+body.light-theme .landing-planet-tooltip,
+body.light-theme .planet-node .tooltip {
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--text-primary);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
+}
+
+body.light-theme .planet-exploration-scene {
+    border-color: rgba(37, 99, 235, 0.15);
+    background:
+        radial-gradient(circle at 32% 20%, color-mix(in srgb, var(--planet-accent) 14%, transparent), transparent 36%),
+        linear-gradient(135deg, rgba(239, 246, 255, 0.96), rgba(255, 255, 255, 0.94) 58%, rgba(245, 243, 255, 0.96));
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.13);
+}
+
+body.light-theme .planet-scene-backdrop {
+    opacity: 0.55;
+}
+
+body.light-theme .cosmic-planet-visual .planet-satellite span,
+body.light-theme .space-modal-panel {
+    border-color: rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--text-primary);
+}
+
+body.light-theme .space-modal-overlay {
+    background: rgba(15, 23, 42, 0.28);
+}
+
+body.light-theme .space-modal-body,
+body.light-theme .space-modal-footer {
+    background: rgba(248, 250, 252, 0.78);
+}
+
+body.light-theme .support-qr-img {
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14);
+}
+
+body.light-theme .planet-node {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 0 8px var(--station-accent, rgba(37, 99, 235, 0.08));
+}
+
+body.light-theme .planet-node:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), 0 0 15px var(--station-accent, var(--primary));
+}
+
+body.light-theme .cosmic-planet-card,
+body.light-theme .concept-model-container,
+body.light-theme .comparison-panel-col,
+body.light-theme .house-compartment,
+body.light-theme .timeline-star-node,
+body.light-theme .media-signal-card,
+body.light-theme .case-study-signal-card,
+body.light-theme .study-tools-dock-panel,
+body.light-theme .interaction-workspace {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(15, 23, 42, 0.08);
+    color: var(--text-primary);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+body.light-theme .cosmic-planet-card:hover,
+body.light-theme .comparison-panel-col:hover,
+body.light-theme .house-compartment:hover,
+body.light-theme .timeline-star-node:hover,
+body.light-theme .media-signal-card:hover,
+body.light-theme .case-study-signal-card:hover {
+    background: #FFFFFF;
+    border-color: var(--station-accent, var(--primary));
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.1), 0 0 12px var(--station-accent, rgba(37, 99, 235, 0.1));
+}
+
+/* Ghi đè Light Mode cho Tọa độ hành tinh (cột bên trái) */
+body.light-theme .planet-coordinate-rail {
+    background: #FFFFFF;
+    border-right: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+body.light-theme .coordinate-rail-header span {
+    color: var(--text-muted);
+}
+
+body.light-theme .coordinate-rail-header strong {
+    color: var(--text-primary);
+}
+
+body.light-theme .coordinate-item {
+    background: rgba(15, 23, 42, 0.02);
+    border-color: rgba(15, 23, 42, 0.06);
+    color: var(--text-secondary);
+}
+
+body.light-theme .coordinate-item:hover,
+body.light-theme .coordinate-item:focus-visible {
+    background: color-mix(in srgb, var(--station-bg) 60%, rgba(255, 255, 255, 0.85));
+    border-color: var(--station-accent);
+}
+
+body.light-theme .coordinate-item.active {
+    background: color-mix(in srgb, var(--station-bg) 88%, rgba(255, 255, 255, 0.95));
+    border-color: var(--station-accent);
+    box-shadow: 0 0 0 1px var(--station-accent), 0 4px 20px var(--station-bg);
+}
+
+body.light-theme .coordinate-copy strong {
+    color: var(--text-primary);
+}
+
+body.light-theme .coordinate-item.active .coordinate-copy strong {
+    color: var(--station-accent);
+}
+
+body.light-theme .coordinate-keywords em {
+    border-color: rgba(15, 23, 42, 0.06);
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.5);
+}
+
+body.light-theme .coordinate-status {
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--text-muted);
+}
+
+body.light-theme .coordinate-item.completed .coordinate-status {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+/* Ghi đè Light Mode cho Bảng tóm tắt (cột bên phải) */
+body.light-theme .mission-briefing-panel {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.82)) padding-box,
+        linear-gradient(135deg, color-mix(in srgb, var(--planet-accent) 58%, transparent), rgba(180, 83, 9, 0.24), rgba(190, 18, 60, 0.12)) border-box;
+    box-shadow: 0 22px 64px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+body.light-theme .mission-briefing-panel h2 {
+    color: var(--text-primary);
+}
+
+body.light-theme .briefing-chapter-title {
+    color: var(--text-secondary);
+}
+
+body.light-theme .briefing-question {
+    background: color-mix(in srgb, var(--station-bg) 65%, rgba(255, 255, 255, 0.5));
+}
+
+body.light-theme .briefing-question strong {
+    color: var(--text-primary);
+}
+
+body.light-theme .briefing-summary {
+    color: var(--text-secondary);
+}
+
+body.light-theme .briefing-planet-number {
+    color: color-mix(in srgb, var(--planet-accent) 24%, transparent);
+}
+
+/* Ghi đè Light Mode cho các vệ tinh trên hành tinh */
+body.light-theme .planet-satellite {
+    background: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1), 0 0 8px var(--station-accent, rgba(37, 99, 235, 0.15));
 }
 
 @media (max-width: 640px) {
