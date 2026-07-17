@@ -1495,7 +1495,7 @@ const ABOUT_PROJECT = {
 // Mỗi feedback: name, role (lớp/vai trò), rating (1-5), text, date, highlight (từ khóa nổi bật - tùy chọn)
 // FEEDBACK_FORM_URL: dán link Google Form của nhóm vào để nút "Gửi cảm nhận" hoạt động.
 // ============================================================
-const FEEDBACK_FORM_URL = "";
+const FEEDBACK_FORM_URL = "https://forms.gle/aTLQmdcTKecHfaNA8";
 
 const FEEDBACK_DATA = [
     {
