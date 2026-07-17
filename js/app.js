@@ -2592,22 +2592,62 @@ let feedbackSliderIndex = 0;
 function renderFeedback() {
     const pane = document.getElementById('feedback');
     if (!pane) return;
-    if (typeof FEEDBACK_DATA === 'undefined' || !FEEDBACK_DATA.length) {
-        pane.innerHTML = '<p>Chưa có cảm nhận nào.</p>';
+
+    if (feedbackSliderTimer) { clearInterval(feedbackSliderTimer); feedbackSliderTimer = null; }
+    feedbackSliderIndex = 0;
+
+    pane.innerHTML = `<div class="feedback-page"><div class="feedback-loading"><i class="fa-solid fa-satellite-dish fa-spin"></i><p>Đang tải cảm nhận...</p></div></div>`;
+
+    const SHEET_ID = '1-FvMz_fw8U-tIYgQV8xdKvKoF5AxF_8BK-QFNYPkK9w';
+    fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`)
+        .then(r => r.text())
+        .then(raw => {
+            const json = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+            const rows = (json.table && json.table.rows) || [];
+            const ratingMap = {
+                'Rất thú vị, mở ra nhiều góc nhìn mới': 5,
+                'Hay, học được nhiều điều': 4,
+                'Bình thường': 3,
+                'Chưa hiểu lắm': 2
+            };
+            const v = (row, i) => (row.c[i] && row.c[i].v != null) ? String(row.c[i].v).trim() : '';
+            const liveData = rows
+                .filter(r => r.c && v(r, 1))
+                .map(r => {
+                    let dateStr = '';
+                    const ts = r.c[0] && r.c[0].v;
+                    if (ts) {
+                        const m = String(ts).match(/Date\((\d+),(\d+),(\d+)/);
+                        if (m) dateStr = new Date(+m[1], +m[2], +m[3]).toLocaleDateString('vi-VN');
+                    }
+                    return {
+                        name: v(r, 1),
+                        role: v(r, 2) ? 'Sinh viên ' + v(r, 2) : 'Sinh viên VNR202',
+                        highlight: v(r, 5),
+                        text: v(r, 7) || v(r, 5) || '—',
+                        rating: ratingMap[v(r, 4)] || 5,
+                        date: dateStr
+                    };
+                })
+                .filter(fb => fb.text.length > 2);
+
+            const data = liveData.length ? liveData : (typeof FEEDBACK_DATA !== 'undefined' ? FEEDBACK_DATA : []);
+            _renderFeedbackSlider(pane, data);
+        })
+        .catch(() => _renderFeedbackSlider(pane, typeof FEEDBACK_DATA !== 'undefined' ? FEEDBACK_DATA : []));
+}
+
+function _renderFeedbackSlider(pane, feedbackItems) {
+    if (!feedbackItems || !feedbackItems.length) {
+        pane.innerHTML = '<p style="padding:40px;text-align:center">Chưa có cảm nhận nào.</p>';
         return;
     }
 
-    if (feedbackSliderTimer) {
-        clearInterval(feedbackSliderTimer);
-        feedbackSliderTimer = null;
-    }
-    feedbackSliderIndex = 0;
-
-    const avgRating = (FEEDBACK_DATA.reduce((s, f) => s + (f.rating || 5), 0) / FEEDBACK_DATA.length).toFixed(1);
+    const avgRating = (feedbackItems.reduce((s, f) => s + (f.rating || 5), 0) / feedbackItems.length).toFixed(1);
     const renderStars = (rating) => Array.from({ length: 5 }, (_, i) =>
         `<i class="fa-${i < rating ? 'solid' : 'regular'} fa-star"></i>`).join('');
 
-    const slides = FEEDBACK_DATA.map((fb, index) => `
+    const slides = feedbackItems.map((fb, index) => `
         <div class="feedback-slide" data-slide-index="${index}" aria-hidden="${index === 0 ? 'false' : 'true'}">
             <div class="feedback-quote-icon"><i class="fa-solid fa-quote-left"></i></div>
             <p class="feedback-text">${htmlEscape(fb.text)}</p>
@@ -2626,7 +2666,7 @@ function renderFeedback() {
         </div>
     `).join('');
 
-    const dots = FEEDBACK_DATA.map((_, index) =>
+    const dots = feedbackItems.map((_, index) =>
         `<button class="feedback-dot ${index === 0 ? 'active' : ''}" type="button" data-dot-index="${index}" aria-label="Cảm nhận ${index + 1}"></button>`
     ).join('');
 
@@ -2638,7 +2678,7 @@ function renderFeedback() {
                 <div class="feedback-summary-score">
                     <strong>${avgRating}</strong>
                     <span class="feedback-stars">${renderStars(Math.round(avgRating))}</span>
-                    <span class="feedback-summary-count">${FEEDBACK_DATA.length} cảm nhận từ người dùng</span>
+                    <span class="feedback-summary-count">${feedbackItems.length} cảm nhận từ người dùng</span>
                 </div>
                 <p class="feedback-summary-desc">
                     Mỗi cảm nhận là một tín hiệu quý giá giúp con tàu VNR202 bay xa hơn.
@@ -2668,7 +2708,7 @@ function renderFeedback() {
 
     const track = pane.querySelector('#feedbackTrack');
     const dotButtons = pane.querySelectorAll('.feedback-dot');
-    const total = FEEDBACK_DATA.length;
+    const total = feedbackItems.length;
 
     const goToSlide = (index) => {
         feedbackSliderIndex = (index + total) % total;
