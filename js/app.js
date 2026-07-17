@@ -56,6 +56,21 @@ const TAB_META = {
         title: 'Tra cứu thuật ngữ',
         subtitle: 'Truy lục nhanh các khái niệm khoa học chính trị.'
     },
+    youth: {
+        eyebrow: 'Nhật ký phi hành đoàn',
+        title: 'Góc nhìn người trẻ',
+        subtitle: 'Sinh viên FPT đọc lịch sử Đảng bằng lăng kính của thế hệ mình.'
+    },
+    about: {
+        eyebrow: 'Hồ sơ con tàu',
+        title: 'Về dự án',
+        subtitle: 'Tính cần thiết, tính sáng tạo và câu chuyện đằng sau Vũ trụ Tri thức VNR202.'
+    },
+    feedback: {
+        eyebrow: 'Tín hiệu từ phi hành đoàn',
+        title: 'Cảm nhận người dùng',
+        subtitle: 'Những chia sẻ thật sau khi học và ôn tập cùng Vũ trụ Tri thức VNR202.'
+    },
     support: {
         eyebrow: 'Ủng hộ tác giả',
         title: 'Mua cho tác giả một cốc cà phê',
@@ -220,6 +235,13 @@ function switchTab(tabId, options = {}) {
     if (tabId === 'quiz') initQuizTab();
     if (tabId === 'review') renderReviewMode();
     if (tabId === 'glossary') renderGlossary();
+    if (tabId === 'youth') renderYouth();
+    if (tabId === 'about') renderAbout();
+    if (tabId === 'feedback') renderFeedback();
+    if (tabId !== 'feedback' && typeof feedbackSliderTimer !== 'undefined' && feedbackSliderTimer) {
+        clearInterval(feedbackSliderTimer);
+        feedbackSliderTimer = null;
+    }
     if (tabId === 'support') renderSupport();
 
     if (!options.skipScroll) {
@@ -2416,6 +2438,277 @@ function shortText(text, maxLength) {
     const normalized = String(text || '').trim();
     if (normalized.length <= maxLength) return normalized;
     return `${normalized.slice(0, maxLength - 1).trim()}…`;
+}
+
+function renderYouth() {
+    const pane = document.getElementById('youth');
+    if (!pane) return;
+    if (typeof YOUTH_PERSPECTIVES === 'undefined' || !YOUTH_PERSPECTIVES.length) {
+        pane.innerHTML = '<p>Chưa có nội dung.</p>';
+        return;
+    }
+
+    const cards = YOUTH_PERSPECTIVES.map((item) => {
+        const chapter = CHAPTERS_DATA.find((ch) => ch.id === item.chapterId);
+        const theme = chapter?.colorTheme || 'var(--primary)';
+        const chapterName = chapter ? `Chương ${chapter.id} · ${chapter.shortTitle}` : `Chương ${item.chapterId}`;
+        return `
+            <article class="youth-card" style="--youth-accent: ${theme}">
+                <div class="youth-card-head">
+                    <span class="youth-emoji">${item.emoji}</span>
+                    <div>
+                        <span class="youth-chapter-tag">${htmlEscape(chapterName)}</span>
+                        <h3>${htmlEscape(item.headline)}</h3>
+                    </div>
+                </div>
+                <div class="youth-block youth-block-lesson">
+                    <span class="youth-block-label"><i class="fa-solid fa-book-open"></i> Lịch sử nói gì</span>
+                    <p>${htmlEscape(item.lesson)}</p>
+                </div>
+                <div class="youth-block youth-block-view">
+                    <span class="youth-block-label"><i class="fa-solid fa-user-astronaut"></i> Tụi mình nhìn thế nào</span>
+                    <p>${htmlEscape(item.genzView)}</p>
+                </div>
+                <div class="youth-block youth-block-action">
+                    <span class="youth-block-label"><i class="fa-solid fa-bolt"></i> Áp dụng liền</span>
+                    <p>${htmlEscape(item.action)}</p>
+                </div>
+                <button class="btn btn-quiet youth-explore-btn" type="button" data-chapter-id="${item.chapterId}">
+                    <i class="fa-solid fa-globe"></i> Khám phá hành tinh này
+                </button>
+            </article>
+        `;
+    }).join('');
+
+    pane.innerHTML = `
+        <div class="youth-page">
+            <div class="youth-intro">
+                <h2><i class="fa-solid fa-user-astronaut"></i> Lịch sử Đảng, đọc bằng lăng kính Gen Z</h2>
+                <p>
+                    Tụi mình tin rằng lịch sử không phải là những trang giấy cũ - nó là kho "case study" lớn nhất
+                    về khởi nghiệp, đàm phán, nắm bắt thời cơ và kiên trì với mục tiêu. Dưới đây là điều mỗi
+                    "hành tinh" VNR202 nói với một sinh viên FPT của năm ${new Date().getFullYear()}.
+                </p>
+            </div>
+            <div class="youth-grid">${cards}</div>
+        </div>
+    `;
+
+    pane.querySelectorAll('.youth-explore-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-chapter-id'));
+            appState.selectedChapterIndex = getChapterIndexById(id);
+            switchTab('chapters');
+        });
+    });
+}
+
+function renderAbout() {
+    const pane = document.getElementById('about');
+    if (!pane) return;
+    if (typeof ABOUT_PROJECT === 'undefined') {
+        pane.innerHTML = '<p>Chưa có nội dung.</p>';
+        return;
+    }
+
+    const stats = {
+        chapters: CHAPTERS_DATA.length,
+        quizzes: CHAPTERS_DATA.reduce((sum, ch) => sum + (ch.quizzes?.length || 0), 0),
+        sections: CHAPTERS_DATA.reduce((sum, ch) => sum + (ch.sections?.length || 0), 0),
+        flashcards: CHAPTERS_DATA.reduce((sum, ch) => sum + (ch.flashcards?.length || 0), 0),
+        terms: CHAPTERS_DATA.reduce((sum, ch) => sum + (ch.keyTerms?.length || 0), 0),
+        essays: CHAPTERS_DATA.reduce((sum, ch) => sum + (ch.essayQuestions?.length || 0), 0)
+    };
+
+    const problemItems = ABOUT_PROJECT.problem.points
+        .map((p) => `<li><i class="fa-solid fa-triangle-exclamation"></i><span>${htmlEscape(p)}</span></li>`).join('');
+    const solutionItems = ABOUT_PROJECT.solution.points
+        .map((p) => `<li><i class="fa-solid fa-circle-check"></i><span>${htmlEscape(p)}</span></li>`).join('');
+    const creativityCards = ABOUT_PROJECT.creativity.points.map((p) => `
+        <div class="about-creative-card">
+            <i class="fa-solid ${p.icon}"></i>
+            <h4>${htmlEscape(p.title)}</h4>
+            <p>${htmlEscape(p.desc)}</p>
+        </div>
+    `).join('');
+    const usageSteps = ABOUT_PROJECT.howToUse.steps
+        .map((s, i) => `<li><span class="about-step-num">${i + 1}</span><span>${htmlEscape(s)}</span></li>`).join('');
+
+    pane.innerHTML = `
+        <div class="about-page">
+            <div class="about-hero">
+                <span class="about-hero-badge"><i class="fa-solid fa-rocket"></i> Sản phẩm sáng tạo môn VNR202</span>
+                <h2>${htmlEscape(ABOUT_PROJECT.productName)}</h2>
+                <p class="about-tagline">${htmlEscape(ABOUT_PROJECT.tagline)}</p>
+                <div class="about-stats">
+                    <div class="about-stat"><strong>${stats.chapters}</strong><span>hành tinh tri thức</span></div>
+                    <div class="about-stat"><strong>${stats.quizzes}</strong><span>câu quiz có giải thích</span></div>
+                    <div class="about-stat"><strong>${stats.sections}</strong><span>mục kiến thức</span></div>
+                    <div class="about-stat"><strong>${stats.flashcards}</strong><span>thẻ nhớ</span></div>
+                    <div class="about-stat"><strong>${stats.terms}</strong><span>thuật ngữ tra cứu</span></div>
+                    <div class="about-stat"><strong>${stats.essays}</strong><span>câu hỏi tự luận</span></div>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <div class="section-heading">
+                    <h2><i class="fa-solid fa-triangle-exclamation" style="color:#F97316"></i> ${htmlEscape(ABOUT_PROJECT.problem.title)}</h2>
+                </div>
+                <ul class="about-list">${problemItems}</ul>
+            </div>
+
+            <div class="about-section">
+                <div class="section-heading">
+                    <h2><i class="fa-solid fa-lightbulb" style="color:var(--secondary)"></i> ${htmlEscape(ABOUT_PROJECT.solution.title)}</h2>
+                </div>
+                <ul class="about-list about-list-solution">${solutionItems}</ul>
+            </div>
+
+            <div class="about-section">
+                <div class="section-heading">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary)"></i> ${htmlEscape(ABOUT_PROJECT.creativity.title)}</h2>
+                </div>
+                <div class="about-creative-grid">${creativityCards}</div>
+            </div>
+
+            <div class="about-section">
+                <div class="section-heading">
+                    <h2><i class="fa-solid fa-map" style="color:#22D3EE"></i> ${htmlEscape(ABOUT_PROJECT.howToUse.title)}</h2>
+                </div>
+                <ol class="about-steps">${usageSteps}</ol>
+            </div>
+
+            <div class="about-vision">
+                <i class="fa-solid fa-rocket"></i>
+                <p>${htmlEscape(ABOUT_PROJECT.vision)}</p>
+            </div>
+        </div>
+    `;
+}
+
+let feedbackSliderTimer = null;
+let feedbackSliderIndex = 0;
+
+function renderFeedback() {
+    const pane = document.getElementById('feedback');
+    if (!pane) return;
+    if (typeof FEEDBACK_DATA === 'undefined' || !FEEDBACK_DATA.length) {
+        pane.innerHTML = '<p>Chưa có cảm nhận nào.</p>';
+        return;
+    }
+
+    if (feedbackSliderTimer) {
+        clearInterval(feedbackSliderTimer);
+        feedbackSliderTimer = null;
+    }
+    feedbackSliderIndex = 0;
+
+    const avgRating = (FEEDBACK_DATA.reduce((s, f) => s + (f.rating || 5), 0) / FEEDBACK_DATA.length).toFixed(1);
+    const renderStars = (rating) => Array.from({ length: 5 }, (_, i) =>
+        `<i class="fa-${i < rating ? 'solid' : 'regular'} fa-star"></i>`).join('');
+
+    const slides = FEEDBACK_DATA.map((fb, index) => `
+        <div class="feedback-slide" data-slide-index="${index}" aria-hidden="${index === 0 ? 'false' : 'true'}">
+            <div class="feedback-quote-icon"><i class="fa-solid fa-quote-left"></i></div>
+            <p class="feedback-text">${htmlEscape(fb.text)}</p>
+            ${fb.highlight ? `<span class="feedback-highlight"><i class="fa-solid fa-tag"></i> ${htmlEscape(fb.highlight)}</span>` : ''}
+            <div class="feedback-author">
+                <div class="feedback-avatar">${htmlEscape((fb.name || '?').trim().charAt(0).toUpperCase())}</div>
+                <div class="feedback-author-info">
+                    <strong>${htmlEscape(fb.name)}</strong>
+                    <span>${htmlEscape(fb.role || '')}</span>
+                </div>
+                <div class="feedback-meta">
+                    <span class="feedback-stars">${renderStars(fb.rating || 5)}</span>
+                    <span class="feedback-date">${htmlEscape(fb.date || '')}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    const dots = FEEDBACK_DATA.map((_, index) =>
+        `<button class="feedback-dot ${index === 0 ? 'active' : ''}" type="button" data-dot-index="${index}" aria-label="Cảm nhận ${index + 1}"></button>`
+    ).join('');
+
+    const formUrl = (typeof FEEDBACK_FORM_URL !== 'undefined' && FEEDBACK_FORM_URL) ? FEEDBACK_FORM_URL : '';
+
+    pane.innerHTML = `
+        <div class="feedback-page">
+            <div class="feedback-summary">
+                <div class="feedback-summary-score">
+                    <strong>${avgRating}</strong>
+                    <span class="feedback-stars">${renderStars(Math.round(avgRating))}</span>
+                    <span class="feedback-summary-count">${FEEDBACK_DATA.length} cảm nhận từ người dùng</span>
+                </div>
+                <p class="feedback-summary-desc">
+                    Mỗi cảm nhận là một tín hiệu quý giá giúp con tàu VNR202 bay xa hơn.
+                    Bạn đã dùng web để học và ôn tập? Hãy để lại chia sẻ của mình nhé!
+                </p>
+                ${formUrl
+                    ? `<a class="btn btn-primary feedback-cta" href="${htmlEscape(formUrl)}" target="_blank" rel="noopener">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi cảm nhận của bạn</a>`
+                    : `<button class="btn btn-primary feedback-cta" type="button" id="feedbackCtaBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Gửi cảm nhận của bạn</button>`}
+            </div>
+
+            <div class="feedback-slider" id="feedbackSlider">
+                <button class="feedback-arrow feedback-arrow-prev" type="button" aria-label="Cảm nhận trước">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="feedback-viewport">
+                    <div class="feedback-track" id="feedbackTrack">${slides}</div>
+                </div>
+                <button class="feedback-arrow feedback-arrow-next" type="button" aria-label="Cảm nhận tiếp theo">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="feedback-dots">${dots}</div>
+        </div>
+    `;
+
+    const track = pane.querySelector('#feedbackTrack');
+    const dotButtons = pane.querySelectorAll('.feedback-dot');
+    const total = FEEDBACK_DATA.length;
+
+    const goToSlide = (index) => {
+        feedbackSliderIndex = (index + total) % total;
+        track.style.transform = `translateX(-${feedbackSliderIndex * 100}%)`;
+        dotButtons.forEach((dot, i) => dot.classList.toggle('active', i === feedbackSliderIndex));
+        track.querySelectorAll('.feedback-slide').forEach((slide, i) => {
+            slide.setAttribute('aria-hidden', i === feedbackSliderIndex ? 'false' : 'true');
+        });
+    };
+
+    const startAutoplay = () => {
+        if (feedbackSliderTimer) clearInterval(feedbackSliderTimer);
+        feedbackSliderTimer = setInterval(() => goToSlide(feedbackSliderIndex + 1), 5000);
+    };
+
+    pane.querySelector('.feedback-arrow-prev')?.addEventListener('click', () => { goToSlide(feedbackSliderIndex - 1); startAutoplay(); });
+    pane.querySelector('.feedback-arrow-next')?.addEventListener('click', () => { goToSlide(feedbackSliderIndex + 1); startAutoplay(); });
+    dotButtons.forEach((dot) => {
+        dot.addEventListener('click', () => { goToSlide(Number(dot.getAttribute('data-dot-index'))); startAutoplay(); });
+    });
+
+    const slider = pane.querySelector('#feedbackSlider');
+    slider?.addEventListener('mouseenter', () => { if (feedbackSliderTimer) { clearInterval(feedbackSliderTimer); feedbackSliderTimer = null; } });
+    slider?.addEventListener('mouseleave', startAutoplay);
+
+    let touchStartX = null;
+    slider?.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    slider?.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const delta = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 40) goToSlide(feedbackSliderIndex + (delta < 0 ? 1 : -1));
+        touchStartX = null;
+        startAutoplay();
+    }, { passive: true });
+
+    pane.querySelector('#feedbackCtaBtn')?.addEventListener('click', () => {
+        showToast('Nhóm chưa gắn link form - hãy điền FEEDBACK_FORM_URL trong js/quiz_bank.js', 'warning');
+    });
+
+    startAutoplay();
 }
 
 function renderSupport() {
