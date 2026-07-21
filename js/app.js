@@ -2674,7 +2674,7 @@ function renderFeedback() {
                         date: dateStr
                     };
                 })
-                .filter(fb => fb.text.length > 2);
+                .filter(fb => fb.name && fb.text && fb.text !== '—');
 
             const data = liveData.length ? liveData : (typeof FEEDBACK_DATA !== 'undefined' ? FEEDBACK_DATA : []);
             _renderFeedbackSlider(pane, data);

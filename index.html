@@ -10,8 +10,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="preload" as="image" href="assets/intro/bronze-drum.png">
+    <link rel="preload" as="image" href="assets/intro/lac-bird.png">
 </head>
 <body class="dark-theme">
+    <div id="history-intro-overlay" class="history-intro" role="dialog" aria-label="Giới thiệu website Lịch sử Đảng Cộng sản Việt Nam" aria-modal="true">
+        <div class="history-intro__background" aria-hidden="true">
+            <div class="history-intro__vignette"></div>
+            <div class="history-intro__ambient-glow"></div>
+            <div class="history-intro__orbit history-intro__orbit--one"></div>
+            <div class="history-intro__orbit history-intro__orbit--two"></div>
+            <div class="history-intro__particles"></div>
+        </div>
+
+        <div class="history-intro__scene">
+            <div class="history-intro__drum-wrapper">
+                <div class="history-intro__drum-glow"></div>
+                <img class="history-intro__drum" src="assets/intro/bronze-drum.png" alt="Mặt trống đồng Đông Sơn">
+                <div class="history-intro__pattern-light"></div>
+                <div class="history-intro__center-light"></div>
+            </div>
+
+            <div class="history-intro__bird-wrapper" aria-hidden="true">
+                <div class="history-intro__bird-trail"></div>
+                <img class="history-intro__bird" src="assets/intro/lac-bird.png" alt="Chim Lạc">
+            </div>
+
+            <div class="history-intro__copy">
+                <p class="history-intro__eyebrow">Hành trình tri thức</p>
+                <h1 class="history-intro__title">LỊCH SỬ ĐẢNG CỘNG SẢN VIỆT NAM</h1>
+                <p class="history-intro__subtitle">Theo dòng lịch sử — Kiến tạo tương lai</p>
+                <button type="button" id="history-intro-enter" class="btn-primary history-intro__enter">Khám phá ngay</button>
+            </div>
+        </div>
+
+        <div class="history-intro__controls">
+            <button type="button" id="history-intro-skip" class="btn-secondary history-intro__skip">Bỏ qua</button>
+        </div>
+
+        <div class="history-intro__transition-flash" aria-hidden="true"></div>
+    </div>
+
     <div class="scroll-progress-container" aria-hidden="true">
         <div class="scroll-progress" id="scrollProgressBar"></div>
     </div>
@@ -111,6 +150,7 @@
 
     <script src="js/data.js"></script>
     <script src="js/quiz_bank.js"></script>
+    <script src="js/intro.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>
